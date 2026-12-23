@@ -35,20 +35,7 @@ public static partial class DommelMapper
     {
         // Type mapper for [Column] attribute
         DefaultTypeMapProvider = SqlMapper.TypeMapProvider;
-        SqlMapper.TypeMapProvider = type => CreateMap(type);
-
-        static SqlMapper.ITypeMap CreateMap(Type t) => new CustomPropertyTypeMap(t,
-            (type, columnName) =>
-            {
-                foreach (var property in type.GetProperties())
-                {
-                    if (property.GetCustomAttribute<ColumnAttribute>()?.Name == columnName)
-                    {
-                        return property;
-                    }
-                }
-                return DefaultTypeMapProvider(type)?.GetMember(columnName)?.Property!;
-            });
+        SqlMapper.TypeMapProvider = type => new DommelTypeMap(type, DefaultTypeMapProvider(type));
 
 #if NET6_0_OR_GREATER
         SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
