@@ -108,6 +108,17 @@ public class GetTests
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => con.GetAsync<ProductsCategories>(1, 2, 3));
         Assert.Equal("Number of key columns (2) of type ProductsCategories does not match with the number of specified IDs (3).", ex.Message);
     }
+
+    [Theory]
+    [ClassData(typeof(DatabaseTestData))]
+    public void Get_PositionalRecord(DatabaseDriver database)
+    {
+        using var con = database.GetConnection();
+        var product = con.Get<ProductRecord>(1);
+        Assert.NotNull(product);
+        Assert.Equal(1, product!.ProductId);
+        Assert.NotEmpty(product.Name!);
+    }
 }
 
 public class ProductsCategories
@@ -120,3 +131,10 @@ public class ProductsCategories
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public int CategoryId { get; set; }
 }
+
+[Table("Products")]
+public record ProductRecord(
+    [property: Key] int ProductId,
+    int CategoryId,
+    [property: Column("FullName")] string? Name,
+    string? Slug);
